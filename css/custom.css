@@ -1,6 +1,6 @@
       /* 전체 배경을 어둡게 설정 */
       body {
-        background-color: d#121212;
+        background-color: #121212;
         color: #ffffff;
       }
       /* 카드 디자인을 다크모드에 최적화 */
@@ -20,3 +20,9 @@
         color: white;
         border-color: #0d6efd;
       }
+      /* nav태그 상단고정 */
+      .sticky-top {
+       position: sticky;
+       top: 0;
+       z-index: 1020;
+}
