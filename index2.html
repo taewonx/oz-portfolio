@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReturnHub | 분실물 사례금 매칭 플랫폼</title>
+    <style>
+        /* --- 디자인 (CSS) --- */
+        :root {
+            --primary: #2563eb;
+            --accent: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* 등록 폼 섹션 */
+        .register-card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 1fr auto;
+            gap: 12px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        button {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.9; }
+
+        /* 리스트 섹션 */
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid var(--primary);
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .item-card:hover { transform: translateY(-5px); }
+
+        .status-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #fee2e2;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .item-card h3 { margin: 0 0 10px 0; font-size: 1.2rem; }
+        .item-card p { margin: 5px 0; color: #64748b; font-size: 14px; }
+        
+        /* 사례금 강조 */
+        .reward-tag {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 12px;
+            background: #eff6ff;
+            border-radius: 6px;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .reward-tag span { font-size: 0.8rem; color: #7dd3fc; margin-right: 4px; }
+
+        .contact-btn {
+            width: 100%;
+            margin-top: 15px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .contact-btn:hover { background: #e2e8f0; }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🔍 ReturnHub</h1>
+        <p>잃어버린 소중한 물건, <b>사례금</b>과 함께 지역 이웃이 찾아줍니다.</p>
+    </header>
+
+    <div class="register-card">
+        <h2 style="margin-top:0; font-size: 1.2rem;">새로운 분실물 등록</h2>
+        <div class="form-grid">
+            <input type="text" id="itemName" placeholder="무엇을 잃어버리셨나요?">
+            <input type="text" id="itemLoc" placeholder="지역 (예: 인천 서구)">
+            <input type="number" id="itemReward" placeholder="사례금 (원)">
+            <button onclick="postItem()">등록하기</button>
+        </div>
+    </div>
+
+    <div class="list-header">
+        <h2 style="font-size: 1.3rem;">최근 등록된 분실물</h2>
+        <select id="filterLoc" onchange="filterItems()">
+            <option value="all">전체 지역</option>
+            <option value="인천">인천</option>
+            <option value="서울">서울</option>
+            <option value="경기">경기</option>
+        </select>
+    </div>
+
+    <div id="itemList" class="grid">
+        </div>
+</div>
+
+<script>
+    /* --- 로직 (JavaScript) --- */
+
+    // 초기 샘플 데이터
+    let items = [
+        { id: 1, name: "아이폰 15 프로 블루", loc: "인천 연수구", reward: "100,000", date: "2시간 전" },
+        { id: 2, name: "갈색 구찌 지갑", loc: "서울 강남구", reward: "50,000", date: "5시간 전" },
+        { id: 3, name: "에어팟 프로 2세대", loc: "경기 안성시", reward: "30,000", date: "어제" },
+        { id: 4, name: "검은색 백팩", loc: "인천 미추홀구", reward: "20,000", date: "3일 전" }
+    ];
+
+    // 리스트 렌더링 함수
+    function renderItems(data) {
+        const listContainer = document.getElementById('itemList');
+        listContainer.innerHTML = '';
+
+        data.forEach(item => {
+            const card = `
+                <div class="item-card">
+                    <span class="status-badge">찾는 중</span>
+                    <h3>${item.name}</h3>
+                    <p>📍 ${item.loc}</p>
+                    <p>🕒 ${item.date}</p>
+                    <div class="reward-tag">
+                        <span>사례금</span> ${Number(item.reward).toLocaleString()}원
+                    </div>
+                    <button class="contact-btn" onclick="chatAlert()">채팅으로 제보하기</button>
+                </div>
+            `;
+            listContainer.innerHTML += card;
+        });
+    }
+
+    // 새로운 분실물 등록 함수
+    function postItem() {
+        const name = document.getElementById('itemName').value;
+        const loc = document.getElementById('itemLoc').value;
+        const reward = document.getElementById('itemReward').value;
+
+        if (!name || !loc || !reward) {
+            alert("모든 빈칸을 채워주세요!");
+            return;
+        }
+
+        const newItem = {
+            id: Date.now(),
+            name: name,
+            loc: loc,
+            reward: reward,
+            date: "방금 전"
+        };
+
+        items.unshift(newItem); // 배열 맨 앞에 추가
+        renderItems(items); // 다시 그리기
+
+        // 입력창 비우기
+        document.getElementById('itemName').value = '';
+        document.getElementById('itemLoc').value = '';
+        document.getElementById('itemReward').value = '';
+    }
+
+    // 지역 필터링 기능
+    function filterItems() {
+        const selected = document.getElementById('filterLoc').value;
+        if (selected === 'all') {
+            renderItems(items);
+        } else {
+            const filtered = items.filter(item => item.loc.includes(selected));
+            renderItems(filtered);
+        }
+    }
+
+    function chatAlert() {
+        alert("습득자와의 실시간 채팅 세션으로 연결됩니다. (구현 예정)");
+    }
+
+    // 페이지 시작 시 렌더링
+    renderItems(items);
+</script>
+
+</body>
+</html>
